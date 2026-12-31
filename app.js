@@ -33,6 +33,7 @@ function render() {
     checkbox.type = "checkbox";
     checkbox.checked = task.done;
     checkbox.setAttribute("aria-label", `Выполнено: ${task.text}`);
+
     checkbox.addEventListener("change", () => {
       task.done = checkbox.checked;
       saveTasks();
@@ -52,24 +53,80 @@ function render() {
       details.append(time);
     }
 
+    const actions = document.createElement("div");
+    actions.className = "task-actions";
+
+    const edit = document.createElement("button");
+    edit.type = "button";
+    edit.className = "edit";
+    edit.textContent = "Редактировать";
+
+    edit.addEventListener("click", () => {
+      const editForm = document.createElement("div");
+      editForm.className = "edit-form";
+
+      const editText = document.createElement("input");
+      editText.type = "text";
+      editText.maxLength = 100;
+      editText.value = task.text;
+      editText.setAttribute("aria-label", "Название задачи");
+
+      const editTime = document.createElement("input");
+      editTime.type = "time";
+      editTime.value = task.time || "";
+      editTime.setAttribute("aria-label", "Время задачи");
+
+      const save = document.createElement("button");
+      save.type = "button";
+      save.textContent = "Сохранить";
+
+      const cancel = document.createElement("button");
+      cancel.type = "button";
+      cancel.className = "secondary";
+      cancel.textContent = "Отмена";
+
+      save.addEventListener("click", () => {
+        const newText = editText.value.trim();
+
+        if (!newText) {
+          editText.focus();
+          return;
+        }
+
+        task.text = newText;
+        task.time = editTime.value;
+        saveTasks();
+        render();
+      });
+
+      cancel.addEventListener("click", render);
+
+      editForm.append(editText, editTime, save, cancel);
+      details.replaceChildren(editForm);
+      editText.focus();
+    });
+
     const remove = document.createElement("button");
     remove.type = "button";
     remove.className = "delete";
     remove.textContent = "Удалить";
     remove.setAttribute("aria-label", `Удалить: ${task.text}`);
+
     remove.addEventListener("click", () => {
       tasks = tasks.filter((entry) => entry.id !== task.id);
       saveTasks();
       render();
     });
 
-    item.append(checkbox, details, remove);
+    actions.append(edit, remove);
+    item.append(checkbox, details, actions);
     list.append(item);
   });
 }
 
 form.addEventListener("submit", (event) => {
   event.preventDefault();
+
   const text = textInput.value.trim();
   if (!text) return;
 
@@ -79,6 +136,7 @@ form.addEventListener("submit", (event) => {
     time: timeInput.value,
     done: false
   });
+
   saveTasks();
   render();
   form.reset();
@@ -92,8 +150,13 @@ clearDone.addEventListener("click", () => {
 });
 
 const now = new Date();
-document.querySelector("#today").textContent = new Intl.DateTimeFormat("ru-RU", {
-  weekday: "long", day: "numeric", month: "long", year: "numeric"
-}).format(now);
+
+document.querySelector("#today").textContent =
+  new Intl.DateTimeFormat("ru-RU", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric"
+  }).format(now);
 
 render();
