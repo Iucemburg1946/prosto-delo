@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#17324d">
+  <title>Просто дело — план на день</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <p class="eyebrow">ПОНЯТНО И СПОКОЙНО</p>
+      <h1>Мой день</h1>
+      <p id="today" class="today" aria-live="polite"></p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="panel" aria-labelledby="add-title">
+      <h2 id="add-title">Добавить напоминание</h2>
+      <form id="task-form">
+        <label for="task-text">Что нужно сделать?</label>
+        <input id="task-text" name="task" maxlength="100" placeholder="Например: принять лекарство" required>
+        <div class="form-row">
+          <div>
+            <label for="task-time">Время</label>
+            <input id="task-time" name="time" type="time">
+          </div>
+          <button type="submit">Добавить</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="panel" aria-labelledby="list-title">
+      <div class="list-heading">
+        <h2 id="list-title">Мои дела</h2>
+        <button id="clear-done" class="secondary" type="button">Убрать выполненные</button>
+      </div>
+      <p id="empty" class="empty">Пока дел нет. Добавьте первое напоминание выше.</p>
+      <ul id="task-list" class="task-list" aria-live="polite"></ul>
+    </section>
+
+    <p class="note">Подсказка: отмечайте кружок, когда дело выполнено. Ваш список сохраняется в этом браузере на этом устройстве.</p>
+  </main>
+
+  <footer class="wrap footer">«Просто дело» — небольшой бесплатный помощник на каждый день.</footer>
+  <script src="app.js"></script>
+</body>
+</html>
