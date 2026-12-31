@@ -42,3 +42,37 @@ button:hover { filter: brightness(.94); }
   .task { grid-template-columns: auto 1fr; }
   .task .delete { grid-column: 2; justify-self: start; }
 }
+.task-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.edit {
+  min-height: 42px;
+  padding: 7px 12px;
+  background: #e8eef3;
+  color: #17324d;
+  font-size: 16px;
+}
+
+.edit-form {
+  display: grid;
+  gap: 10px;
+  width: 100%;
+}
+
+.edit-form input {
+  min-height: 50px;
+}
+
+.edit-form button {
+  min-height: 46px;
+  font-size: 16px;
+}
+
+@media (max-width: 520px) {
+  .task-actions {
+    grid-column: 2;
+  }
+}
