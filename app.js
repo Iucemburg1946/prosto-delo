@@ -6,6 +6,7 @@ const empty = document.querySelector("#empty");
 const clearDone = document.querySelector("#clear-done");
 
 const STORAGE_KEY = "prosto-delo-tasks-v1";
+const SOUND_KEY = "prosto-delo-sound-v1";
 
 function localDateString(date = new Date()) {
   const year = date.getFullYear();
@@ -38,7 +39,7 @@ function saveTasks() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
 }
 
-// Поле даты при добавлении дела
+// Дата задачи
 const dateWrap = document.createElement("div");
 const dateLabel = document.createElement("label");
 dateLabel.textContent = "Дата";
@@ -66,6 +67,132 @@ searchInput.style.marginBottom = "4px";
 
 list.parentElement.insertBefore(searchInput, list);
 
+// Выбор звука
+let selectedSound = localStorage.getItem(SOUND_KEY) || "beep";
+
+const soundBox = document.createElement("div");
+soundBox.style.marginTop = "18px";
+soundBox.style.display = "flex";
+soundBox.style.flexWrap = "wrap";
+soundBox.style.alignItems = "center";
+soundBox.style.gap = "10px";
+
+const soundLabel = document.createElement("label");
+soundLabel.textContent = "Звук напоминания";
+
+const soundSelect = document.createElement("select");
+soundSelect.setAttribute("aria-label", "Выбор звука");
+
+[
+  { value: "beep", label: "Короткий гудок" },
+  { value: "double", label: "Двойной звонок" },
+  { value: "melody", label: "Мелодия" }
+].forEach(option => {
+  const item = document.createElement("option");
+  item.value = option.value;
+  item.textContent = option.label;
+  soundSelect.append(item);
+});
+
+soundSelect.value = selectedSound;
+
+const previewButton = document.createElement("button");
+previewButton.type = "button";
+previewButton.textContent = "Прослушать";
+
+soundLabel.append(soundSelect);
+soundBox.append(soundLabel, previewButton);
+
+form.parentElement.append(soundBox);
+
+soundSelect.addEventListener("change", () => {
+  selectedSound = soundSelect.value;
+  localStorage.setItem(SOUND_KEY, selectedSound);
+});
+
+// Звуковой движок
+let audioContext = null;
+
+function unlockSound() {
+  if (!audioContext) {
+    const Audio = window.AudioContext || window.webkitAudioContext;
+    if (Audio) audioContext = new Audio();
+  }
+
+  if (audioContext && audioContext.state === "suspended") {
+    audioContext.resume();
+  }
+}
+
+document.addEventListener("pointerdown", unlockSound);
+
+function playNotes(notes) {
+  if (!audioContext || audioContext.state !== "running") {
+    return false;
+  }
+
+  const start = audioContext.currentTime;
+
+  notes.forEach((note, index) => {
+    const oscillator = audioContext.createOscillator();
+    const gain = audioContext.createGain();
+
+    const when = start + note.delay;
+    oscillator.type = "sine";
+    oscillator.frequency.value = note.frequency;
+
+    gain.gain.setValueAtTime(0.001, when);
+    gain.gain.linearRampToValueAtTime(0.22, when + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.001, when + note.duration);
+
+    oscillator.connect(gain);
+    gain.connect(audioContext.destination);
+
+    oscillator.start(when);
+    oscillator.stop(when + note.duration + 0.03);
+  });
+
+  return true;
+}
+
+function playSelectedSound() {
+  if (selectedSound === "double") {
+    return playNotes([
+      { frequency: 880, delay: 0, duration: 0.22 },
+      { frequency: 880, delay: 0.38, duration: 0.22 }
+    ]);
+  }
+
+  if (selectedSound === "melody") {
+    return playNotes([
+      { frequency: 659, delay: 0, duration: 0.25 },
+      { frequency: 784, delay: 0.3, duration: 0.25 },
+      { frequency: 988, delay: 0.6, duration: 0.3 },
+      { frequency: 784, delay: 0.95, duration: 0.4 }
+    ]);
+  }
+
+  return playNotes([
+    { frequency: 880, delay: 0, duration: 0.25 }
+  ]);
+}
+
+previewButton.addEventListener("click", async () => {
+  unlockSound();
+
+  if (audioContext && audioContext.state === "suspended") {
+    await audioContext.resume();
+  }
+
+  if (!playSelectedSound()) {
+    previewButton.textContent = "Нажмите ещё раз";
+    return;
+  }
+
+  previewButton.textContent = "Прослушать";
+});
+
+// Отображение задач
 function render() {
   list.replaceChildren();
 
@@ -131,7 +258,6 @@ function render() {
     });
 
     const details = document.createElement("div");
-
     const title = document.createElement("div");
     title.className = "task-text";
     title.textContent = task.text;
@@ -147,10 +273,10 @@ function render() {
     const taskDate = task.date || today;
 
     if (taskDate > today) {
-      const dateLabel = document.createElement("span");
-      dateLabel.className = "task-time";
-      dateLabel.textContent = formatDate(taskDate);
-      details.append(dateLabel);
+      const dateText = document.createElement("span");
+      dateText.className = "task-time";
+      dateText.textContent = formatDate(taskDate);
+      details.append(dateText);
     }
 
     const actions = document.createElement("div");
@@ -169,7 +295,6 @@ function render() {
       editText.type = "text";
       editText.maxLength = 100;
       editText.value = task.text;
-      editText.setAttribute("aria-label", "Название задачи");
 
       const editTime = document.createElement("input");
       editTime.type = "time";
@@ -268,65 +393,16 @@ form.addEventListener("submit", event => {
   textInput.focus();
 });
 
-// Поиск
 searchInput.addEventListener("input", render);
 
-// Очистка выполненных
 clearDone.addEventListener("click", () => {
   tasks = tasks.filter(task => !task.done);
   saveTasks();
   render();
 });
 
-// Звуковое напоминание
-let audioContext = null;
+// Проверка времени напоминаний
 const alertedTasks = new Set();
-
-function unlockSound() {
-  if (!audioContext) {
-    const Audio = window.AudioContext || window.webkitAudioContext;
-
-    if (Audio) {
-      audioContext = new Audio();
-    }
-  }
-
-  if (audioContext && audioContext.state === "suspended") {
-    audioContext.resume();
-  }
-}
-
-document.addEventListener("pointerdown", unlockSound);
-
-function playSound() {
-  if (!audioContext || audioContext.state !== "running") {
-    return false;
-  }
-
-  const start = audioContext.currentTime;
-
-  for (let i = 0; i < 3; i++) {
-    const oscillator = audioContext.createOscillator();
-    const gain = audioContext.createGain();
-
-    oscillator.type = "sine";
-    oscillator.frequency.value = 880;
-
-    gain.gain.setValueAtTime(0.25, start + i * 0.35);
-    gain.gain.exponentialRampToValueAtTime(
-      0.001,
-      start + i * 0.35 + 0.2
-    );
-
-    oscillator.connect(gain);
-    gain.connect(audioContext.destination);
-
-    oscillator.start(start + i * 0.35);
-    oscillator.stop(start + i * 0.35 + 0.2);
-  }
-
-  return true;
-}
 
 function checkReminders() {
   const now = new Date();
@@ -346,7 +422,7 @@ function checkReminders() {
       task.time === currentTime &&
       !alertedTasks.has(task.id)
     ) {
-      if (playSound()) {
+      if (playSelectedSound()) {
         alertedTasks.add(task.id);
       }
     }
@@ -355,7 +431,6 @@ function checkReminders() {
 
 setInterval(checkReminders, 1000);
 
-// Дата на странице
 document.querySelector("#today").textContent =
   new Intl.DateTimeFormat("ru-RU", {
     weekday: "long",
