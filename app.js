@@ -1,3 +1,4 @@
+
 const form = document.querySelector("#task-form");
 const textInput = document.querySelector("#task-text");
 const timeInput = document.querySelector("#task-time");
@@ -25,7 +26,15 @@ function render() {
   list.replaceChildren();
   empty.hidden = tasks.length > 0;
 
-  tasks.forEach((task) => {
+  const sortedTasks = [...tasks].sort((a, b) => {
+    if (a.done !== b.done) return Number(a.done) - Number(b.done);
+    if (!a.time && !b.time) return 0;
+    if (!a.time) return 1;
+    if (!b.time) return -1;
+    return a.time.localeCompare(b.time);
+  });
+
+  sortedTasks.forEach((task) => {
     const item = document.createElement("li");
     item.className = `task${task.done ? " done" : ""}`;
 
