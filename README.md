@@ -1,37 +1,67 @@
-# Просто дело
-🌐 [Открыть приложение](https://iucemburg1946.github.io/prosto-delo/)
+Просто дело (Simple Tasks)
 
-Бесплатный русскоязычный помощник для планирования повседневных дел. Работает на телефоне и компьютере.
+A free, lightweight task planner in Russian for organizing everyday activities on mobile devices and computers.
 
-## Возможности
+What problem does it solve?
 
-- Добавление задач с датой и временем.
-- Редактирование задач.
-- Удаление задач.
-- Отметка выполненных дел.
-- Автоматическая сортировка по дате и времени.
-- Поиск по названию.
-- Звуковые напоминания, когда приложение открыто.
-- Сохранение списка в браузере.
-- Установка на главный экран iPhone.
+Many task-planning tools include features and settings that can make everyday planning unnecessarily complicated. Simple Tasks focuses on a straightforward experience: add a task, choose a date and time, and keep track of completed work.
 
-## Как пользоваться
+Features
 
-1. Откройте приложение.
-2. Добавьте дело.
-3. Укажите дату и время.
-4. Отмечайте выполненные дела.
+* Add tasks with optional dates and times.
+* Edit and delete tasks.
+* Mark tasks as completed.
+* Automatically sort tasks by date and time.
+* Search tasks by name.
+* Separate today’s tasks from future tasks.
+* Choose and preview notification sounds.
+* Store tasks locally in the browser.
+* Use the application on mobile devices and computers.
+* Add the application to an iPhone home screen.
 
-## Важно
+Try the application
 
-Звуковые сигналы работают, пока приложение открыто. При закрытом приложении или заблокированном телефоне звук не гарантируется.
+Open the live application:
 
-Данные хранятся локально в браузере. Синхронизация между устройствами пока не предусмотрена.
+https://iucemburg1946.github.io/prosto-delo/
 
-## Обратная связь
+No installation or account is required to use the web version.
 
-Предложения и сообщения об ошибках можно оставлять в разделе Issues.
+Quick start
 
-## Лицензия
+1. Open the application using the link above.
+2. Enter the name of a task.
+3. Choose a date and optional time.
+4. Add the task to your list.
+5. Edit, complete or delete tasks as needed.
 
-MIT
+Who uses this project?
+
+The application is publicly available to anyone who wants a simple way to organize everyday tasks.
+
+Verified user numbers and external project dependencies have not yet been established.
+
+Important limitations
+
+* Tasks are stored locally in the browser.
+* Data synchronization between devices is not currently supported.
+* Sound reminders work while the application is open. Sound playback is not guaranteed when the application is closed or the phone is locked.
+* Background system notifications are not currently supported.
+
+Reporting bugs and suggesting improvements
+
+If you find a bug or have an idea for improvement, please open an issue:
+
+https://github.com/Iucemburg1946/prosto-delo/issues
+
+Please describe the problem, the steps to reproduce it, and what you expected to happen.
+
+Project maintainer
+
+Created and maintained by Iucemburg1946.
+
+The project is open source and released under the MIT License.
+
+License
+
+MIT License. See the LICENSE file for details.
