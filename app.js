@@ -9,6 +9,14 @@ const STORAGE_KEY = "prosto-delo-tasks-v1";
 
 let tasks = loadTasks();
 
+const searchInput = document.createElement("input");
+searchInput.type = "search";
+searchInput.placeholder = "Найти дело...";
+searchInput.setAttribute("aria-label", "Поиск задач");
+searchInput.style.marginTop = "18px";
+searchInput.style.marginBottom = "4px";
+list.parentElement.insertBefore(searchInput, list);
+
 function loadTasks() {
   try {
     const value = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
@@ -24,7 +32,8 @@ function saveTasks() {
 
 function render() {
   list.replaceChildren();
-  empty.hidden = tasks.length > 0;
+
+  const query = searchInput.value.trim().toLocaleLowerCase("ru");
 
   const sortedTasks = [...tasks].sort((a, b) => {
     if (a.done !== b.done) return Number(a.done) - Number(b.done);
@@ -34,7 +43,19 @@ function render() {
     return a.time.localeCompare(b.time);
   });
 
-  sortedTasks.forEach((task) => {
+  const filteredTasks = sortedTasks.filter((task) =>
+    task.text.toLocaleLowerCase("ru").includes(query)
+  );
+
+  empty.hidden = filteredTasks.length > 0;
+
+  if (filteredTasks.length === 0) {
+    empty.textContent = query
+      ? "Ничего не найдено."
+      : "Пока дел нет. Добавьте первое напоминание выше.";
+  }
+
+  filteredTasks.forEach((task) => {
     const item = document.createElement("li");
     item.className = `task${task.done ? " done" : ""}`;
 
@@ -132,6 +153,8 @@ function render() {
     list.append(item);
   });
 }
+
+searchInput.addEventListener("input", render);
 
 form.addEventListener("submit", (event) => {
   event.preventDefault();
