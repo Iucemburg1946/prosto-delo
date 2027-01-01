@@ -1,67 +1,83 @@
 Просто дело (Simple Tasks)
 
-A free, lightweight task planner in Russian for organizing everyday activities on mobile devices and computers.
+A free, lightweight task planner designed to help people organize everyday activities without unnecessary complexity.
 
-What problem does it solve?
+Live application: https://iucemburg1946.github.io/prosto-delo/
 
-Many task-planning tools include features and settings that can make everyday planning unnecessarily complicated. Simple Tasks focuses on a straightforward experience: add a task, choose a date and time, and keep track of completed work.
+About the project
+
+Просто дело is a simple Russian-language task management web application for mobile devices and desktop computers.
+
+It helps users keep track of daily responsibilities, plan upcoming activities, and manage completed tasks in one place.
+
+The project focuses on simplicity, accessibility, and ease of use.
 
 Features
 
-* Add tasks with optional dates and times.
-* Edit and delete tasks.
+* Create tasks with dates and optional times.
+* Edit existing tasks.
+* Delete individual tasks.
 * Mark tasks as completed.
 * Automatically sort tasks by date and time.
 * Search tasks by name.
-* Separate today’s tasks from future tasks.
-* Choose and preview notification sounds.
-* Store tasks locally in the browser.
-* Use the application on mobile devices and computers.
-* Add the application to an iPhone home screen.
-
-Try the application
-
-Open the live application:
-
-https://iucemburg1946.github.io/prosto-delo/
-
-No installation or account is required to use the web version.
+* Separate current and upcoming tasks.
+* Choose between three reminder sounds.
+* Preview reminder sounds.
+* Save tasks locally in the browser.
+* Responsive interface for phones and computers.
+* Add the application to the iPhone home screen.
 
 Quick start
 
-1. Open the application using the link above.
+No account or installation is required.
+
+1. Open the application: https://iucemburg1946.github.io/prosto-delo/
 2. Enter the name of a task.
-3. Choose a date and optional time.
-4. Add the task to your list.
-5. Edit, complete or delete tasks as needed.
+3. Select a date and, optionally, a time.
+4. Add the task.
+5. Manage your tasks by editing, completing, or deleting them.
 
-Who uses this project?
+Who is this project for?
 
-The application is publicly available to anyone who wants a simple way to organize everyday tasks.
+The application is intended for people who want a straightforward way to organize everyday tasks.
 
-Verified user numbers and external project dependencies have not yet been established.
+It is publicly available and can be used on mobile devices and desktop computers.
 
-Important limitations
+Verified usage statistics and external project dependencies are not currently documented.
 
-* Tasks are stored locally in the browser.
-* Data synchronization between devices is not currently supported.
-* Sound reminders work while the application is open. Sound playback is not guaranteed when the application is closed or the phone is locked.
-* Background system notifications are not currently supported.
+Technical details and limitations
+
+* Built with HTML, CSS, and JavaScript.
+* Tasks are stored in the browser’s local storage.
+* Data is not synchronized between devices.
+* Sound reminders require the application to remain open.
+* Background notifications are not currently guaranteed when the application is closed or the device is locked.
 
 Reporting bugs and suggesting improvements
 
-If you find a bug or have an idea for improvement, please open an issue:
+Feedback and contributions are welcome.
+
+To report a bug or suggest an improvement, open a GitHub Issue:
 
 https://github.com/Iucemburg1946/prosto-delo/issues
 
-Please describe the problem, the steps to reproduce it, and what you expected to happen.
+Please include:
 
-Project maintainer
+* A clear description of the problem.
+* Steps to reproduce it.
+* Expected and actual behavior.
+* Device and browser information, when relevant.
+
+Project maintenance
 
 Created and maintained by Iucemburg1946.
 
-The project is open source and released under the MIT License.
+The project is publicly available on GitHub:
+
+https://github.com/Iucemburg1946/prosto-delo
 
 License
 
-MIT License. See the LICENSE file for details.
+This project is distributed under the MIT License.
+
+See the LICENSE file for details.
