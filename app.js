@@ -1,3 +1,10 @@
+
+"use strict";
+
+// ==========================================
+// ПРОСТО ДЕЛО — основной код приложения
+// ==========================================
+
 const form = document.querySelector("#task-form");
 const textInput = document.querySelector("#task-text");
 const timeInput = document.querySelector("#task-time");
@@ -7,16 +14,27 @@ const clearDone = document.querySelector("#clear-done");
 
 const STORAGE_KEY = "prosto-delo-tasks-v1";
 const SOUND_KEY = "prosto-delo-sound-v1";
+const APP_URL = "https://iucemburg1946.github.io/prosto-delo/";
+
+if (!form || !textInput || !timeInput || !list || !empty || !clearDone) {
+  throw new Error("Не найдены необходимые элементы приложения.");
+}
+
+// ==========================================
+// ДАТЫ
+// ==========================================
 
 function localDateString(date = new Date()) {
   const year = date.getFullYear();
   const month = String(date.getMonth() + 1).padStart(2, "0");
   const day = String(date.getDate()).padStart(2, "0");
+
   return `${year}-${month}-${day}`;
 }
 
 function formatDate(value) {
   const [year, month, day] = value.split("-").map(Number);
+
   return new Intl.DateTimeFormat("ru-RU", {
     day: "numeric",
     month: "long",
@@ -24,22 +42,48 @@ function formatDate(value) {
   }).format(new Date(year, month - 1, day));
 }
 
-let tasks = loadTasks();
+// ==========================================
+// ХРАНЕНИЕ ЗАДАЧ
+// ==========================================
 
 function loadTasks() {
   try {
-    const value = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-    return Array.isArray(value) ? value : [];
+    const value = JSON.parse(
+      localStorage.getItem(STORAGE_KEY) || "[]"
+    );
+
+    if (!Array.isArray(value)) return [];
+
+    return value
+      .filter(task => task && typeof task.text === "string")
+      .map((task, index) => ({
+        id: task.id || `old-${Date.now()}-${index}`,
+        text: task.text,
+        time: typeof task.time === "string" ? task.time : "",
+        date: /^\d{4}-\d{2}-\d{2}$/.test(task.date || "")
+          ? task.date
+          : localDateString(),
+        done: Boolean(task.done)
+      }));
   } catch {
     return [];
   }
 }
 
+let tasks = loadTasks();
+
 function saveTasks() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+  } catch {
+    alert("Не удалось сохранить задачи. Проверьте память устройства.");
+  }
 }
 
-// Дата задачи
+// ==========================================
+// ВЫБОР ДАТЫ
+// ==========================================
+
 const dateWrap = document.createElement("div");
 const dateLabel = document.createElement("label");
 dateLabel.textContent = "Дата";
@@ -52,23 +96,39 @@ dateInput.value = localDateString();
 dateLabel.append(dateInput);
 dateWrap.append(dateLabel);
 
-form.querySelector(".form-row").insertBefore(
-  dateWrap,
-  form.querySelector("button")
-);
+const formRow = form.querySelector(".form-row");
+const submitButton = form.querySelector('button[type="submit"]')
+  || form.querySelector("button");
 
-// Поиск
+if (formRow && submitButton) {
+  formRow.insertBefore(dateWrap, submitButton);
+}
+
+// ==========================================
+// ПОИСК
+// ==========================================
+
 const searchInput = document.createElement("input");
 searchInput.type = "search";
 searchInput.placeholder = "Найти дело...";
 searchInput.setAttribute("aria-label", "Поиск задач");
 searchInput.style.marginTop = "18px";
 searchInput.style.marginBottom = "4px";
+searchInput.style.width = "100%";
 
 list.parentElement.insertBefore(searchInput, list);
 
-// Выбор звука
+// ==========================================
+// ВЫБОР ЗВУКА
+// ==========================================
+
 let selectedSound = localStorage.getItem(SOUND_KEY) || "beep";
+
+const allowedSounds = ["beep", "double", "melody"];
+
+if (!allowedSounds.includes(selectedSound)) {
+  selectedSound = "beep";
+}
 
 const soundBox = document.createElement("div");
 soundBox.style.marginTop = "18px";
@@ -107,20 +167,30 @@ form.parentElement.append(soundBox);
 
 soundSelect.addEventListener("change", () => {
   selectedSound = soundSelect.value;
-  localStorage.setItem(SOUND_KEY, selectedSound);
+
+  try {
+    localStorage.setItem(SOUND_KEY, selectedSound);
+  } catch {}
 });
 
-// Звуковой движок
+// ==========================================
+// ЗВУКОВОЙ ДВИЖОК
+// ==========================================
+
 let audioContext = null;
 
 function unlockSound() {
   if (!audioContext) {
-    const Audio = window.AudioContext || window.webkitAudioContext;
-    if (Audio) audioContext = new Audio();
+    const AudioContextClass =
+      window.AudioContext || window.webkitAudioContext;
+
+    if (AudioContextClass) {
+      audioContext = new AudioContextClass();
+    }
   }
 
   if (audioContext && audioContext.state === "suspended") {
-    audioContext.resume();
+    audioContext.resume().catch(() => {});
   }
 }
 
@@ -133,17 +203,21 @@ function playNotes(notes) {
 
   const start = audioContext.currentTime;
 
-  notes.forEach((note, index) => {
+  notes.forEach(note => {
     const oscillator = audioContext.createOscillator();
     const gain = audioContext.createGain();
 
     const when = start + note.delay;
+
     oscillator.type = "sine";
     oscillator.frequency.value = note.frequency;
 
     gain.gain.setValueAtTime(0.001, when);
     gain.gain.linearRampToValueAtTime(0.22, when + 0.02);
-    gain.gain.exponentialRampToValueAtTime(0.001, when + note.duration);
+    gain.gain.exponentialRampToValueAtTime(
+      0.001,
+      when + note.duration
+    );
 
     oscillator.connect(gain);
     gain.connect(audioContext.destination);
@@ -181,7 +255,9 @@ previewButton.addEventListener("click", async () => {
   unlockSound();
 
   if (audioContext && audioContext.state === "suspended") {
-    await audioContext.resume();
+    try {
+      await audioContext.resume();
+    } catch {}
   }
 
   if (!playSelectedSound()) {
@@ -192,7 +268,10 @@ previewButton.addEventListener("click", async () => {
   previewButton.textContent = "Прослушать";
 });
 
-// Отображение задач
+// ==========================================
+// ОТОБРАЖЕНИЕ ЗАДАЧ
+// ==========================================
+
 function render() {
   list.replaceChildren();
 
@@ -207,8 +286,14 @@ function render() {
     const dateA = a.date || today;
     const dateB = b.date || today;
 
-    if (dateA !== dateB) return dateA.localeCompare(dateB);
-    if (a.done !== b.done) return Number(a.done) - Number(b.done);
+    if (dateA !== dateB) {
+      return dateA.localeCompare(dateB);
+    }
+
+    if (a.done !== b.done) {
+      return Number(a.done) - Number(b.done);
+    }
+
     if (!a.time && !b.time) return 0;
     if (!a.time) return 1;
     if (!b.time) return -1;
@@ -225,7 +310,7 @@ function render() {
   }
 
   const todayTasks = sortedTasks.filter(
-    task => (task.date || today) === today
+    task => (task.date || today) <= today
   );
 
   const futureTasks = sortedTasks.filter(
@@ -234,11 +319,13 @@ function render() {
 
   function addHeading(title) {
     const heading = document.createElement("li");
+
     heading.className = "section-title";
     heading.textContent = title;
     heading.style.listStyle = "none";
     heading.style.fontWeight = "bold";
     heading.style.margin = "18px 0 10px";
+
     list.append(heading);
   }
 
@@ -258,9 +345,11 @@ function render() {
     });
 
     const details = document.createElement("div");
+
     const title = document.createElement("div");
     title.className = "task-text";
     title.textContent = task.text;
+
     details.append(title);
 
     if (task.time) {
@@ -282,6 +371,8 @@ function render() {
     const actions = document.createElement("div");
     actions.className = "task-actions";
 
+    // Редактирование
+
     const edit = document.createElement("button");
     edit.type = "button";
     edit.className = "edit";
@@ -295,15 +386,18 @@ function render() {
       editText.type = "text";
       editText.maxLength = 100;
       editText.value = task.text;
+      editText.setAttribute("aria-label", "Название дела");
 
       const editTime = document.createElement("input");
       editTime.type = "time";
       editTime.value = task.time || "";
+      editTime.setAttribute("aria-label", "Время");
 
       const editDate = document.createElement("input");
       editDate.type = "date";
       editDate.min = today;
       editDate.value = task.date || today;
+      editDate.setAttribute("aria-label", "Дата");
 
       const save = document.createElement("button");
       save.type = "button";
@@ -344,6 +438,8 @@ function render() {
       editText.focus();
     });
 
+    // Удаление
+
     const remove = document.createElement("button");
     remove.type = "button";
     remove.className = "delete";
@@ -371,12 +467,19 @@ function render() {
   }
 }
 
-// Добавление дела
+// ==========================================
+// ДОБАВЛЕНИЕ ДЕЛ
+// ==========================================
+
 form.addEventListener("submit", event => {
   event.preventDefault();
 
   const text = textInput.value.trim();
-  if (!text) return;
+
+  if (!text) {
+    textInput.focus();
+    return;
+  }
 
   tasks.push({
     id: `${Date.now()}-${Math.random().toString(16).slice(2)}`,
@@ -388,6 +491,7 @@ form.addEventListener("submit", event => {
 
   saveTasks();
   render();
+
   form.reset();
   dateInput.value = localDateString();
   textInput.focus();
@@ -395,13 +499,20 @@ form.addEventListener("submit", event => {
 
 searchInput.addEventListener("input", render);
 
+// ==========================================
+// УДАЛЕНИЕ ВЫПОЛНЕННЫХ
+// ==========================================
+
 clearDone.addEventListener("click", () => {
   tasks = tasks.filter(task => !task.done);
   saveTasks();
   render();
 });
 
-// Проверка времени напоминаний
+// ==========================================
+// ЗВУКОВЫЕ НАПОМИНАНИЯ
+// ==========================================
+
 const alertedTasks = new Set();
 
 function checkReminders() {
@@ -431,12 +542,65 @@ function checkReminders() {
 
 setInterval(checkReminders, 1000);
 
-document.querySelector("#today").textContent =
-  new Intl.DateTimeFormat("ru-RU", {
+// ==========================================
+// КНОПКА «ПОДЕЛИТЬСЯ ПРИЛОЖЕНИЕМ»
+// ==========================================
+
+const shareButton = document.createElement("button");
+
+shareButton.type = "button";
+shareButton.textContent = "Поделиться приложением";
+shareButton.style.marginTop = "18px";
+shareButton.style.width = "100%";
+
+shareButton.addEventListener("click", async () => {
+  const shareData = {
+    title: "Просто дело",
+    text: "Попробуй бесплатное приложение для планирования дел!",
+    url: APP_URL
+  };
+
+  if (navigator.share) {
+    try {
+      await navigator.share(shareData);
+    } catch (error) {
+      if (error.name !== "AbortError") {
+        alert("Не удалось открыть меню отправки.");
+      }
+    }
+  } else {
+    try {
+      await navigator.clipboard.writeText(APP_URL);
+      shareButton.textContent = "Ссылка скопирована!";
+
+      setTimeout(() => {
+        shareButton.textContent = "Поделиться приложением";
+      }, 2500);
+    } catch {
+      alert("Ссылка на приложение:\n" + APP_URL);
+    }
+  }
+});
+
+form.parentElement.append(shareButton);
+
+// ==========================================
+// ДАТА НА СТРАНИЦЕ
+// ==========================================
+
+const todayElement = document.querySelector("#today");
+
+if (todayElement) {
+  todayElement.textContent = new Intl.DateTimeFormat("ru-RU", {
     weekday: "long",
     day: "numeric",
     month: "long",
     year: "numeric"
   }).format(new Date());
+}
+
+// ==========================================
+// ЗАПУСК
+// ==========================================
 
 render();
